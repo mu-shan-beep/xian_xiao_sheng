@@ -1,0 +1,203 @@
+<view class="container">
+  <!-- 骨架屏 -->
+  <view class="skeleton" wx:if="{{loading && currentList.length === 0}}">
+    <view class="skeleton-search"></view>
+    <view class="skeleton-stats">
+      <view class="skeleton-stats-card"></view>
+      <view class="skeleton-stats-card"></view>
+      <view class="skeleton-stats-card"></view>
+    </view>
+    <view class="skeleton-filter"></view>
+    <view class="skeleton-list">
+      <view class="skeleton-card" wx:for="{{3}}" wx:key="index">
+        <view class="skeleton-card-header">
+          <view class="skeleton-title"></view>
+          <view class="skeleton-tag"></view>
+        </view>
+        <view class="skeleton-card-content">
+          <view class="skeleton-info"></view>
+          <view class="skeleton-info"></view>
+          <view class="skeleton-info"></view>
+        </view>
+        <view class="skeleton-card-footer">
+          <view class="skeleton-btn"></view>
+          <view class="skeleton-btn"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 正常内容 -->
+  <block wx:else>
+    <!-- 搜索栏 -->
+    <view class="search-bar">
+      <view class="search-input-wrap">
+        <view class="icon-search"></view>
+        <input class="search-input" placeholder="搜索物品名称" value="{{searchKeyword}}" bindinput="onSearchInput" bindconfirm="doSearch" />
+        <view class="search-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">×</view>
+      </view>
+      <view class="batch-toggle" bindtap="toggleBatchMode" wx:if="{{currentList.length > 0}}">
+        <text>{{batchMode ? '取消' : '管理'}}</text>
+      </view>
+    </view>
+
+    <!-- 统计卡片 -->
+    <view class="stats-section">
+      <view class="stats-card" bindtap="switchTab" data-tab="expired">
+        <view class="stats-num text-red">{{expiredCount}}</view>
+        <view class="stats-label">已过期</view>
+        <view class="stats-icon icon-expired"></view>
+      </view>
+      <view class="stats-card" bindtap="switchTab" data-tab="expiring">
+        <view class="stats-num text-orange">{{expiringCount}}</view>
+        <view class="stats-label">即将过期</view>
+        <view class="stats-icon icon-expiring"></view>
+      </view>
+      <view class="stats-card" bindtap="switchTab" data-tab="fresh">
+        <view class="stats-num text-green">{{freshCount}}</view>
+        <view class="stats-label">状态良好</view>
+        <view class="stats-icon icon-fresh"></view>
+      </view>
+    </view>
+
+    <!-- 筛选栏 -->
+    <view class="filter-bar">
+      <view class="filter-tabs">
+        <view class="filter-tab {{currentTab === 'expired' ? 'active' : ''}}" bindtap="switchTab" data-tab="expired">
+          已过期
+        </view>
+        <view class="filter-tab {{currentTab === 'expiring' ? 'active' : ''}}" bindtap="switchTab" data-tab="expiring">
+          即将过期
+        </view>
+        <view class="filter-tab {{currentTab === 'fresh' ? 'active' : ''}}" bindtap="switchTab" data-tab="fresh">
+          状态良好
+        </view>
+      </view>
+      <view class="filter-actions" wx:if="{{!batchMode}}">
+        <view class="filter-btn {{showSortPanel ? 'active' : ''}}" bindtap="toggleSortPanel">
+          <view class="icon-filter"></view>
+          <text>筛选</text>
+        </view>
+      </view>
+      <view class="filter-actions" wx:else>
+        <view class="select-all-btn" bindtap="toggleSelectAll">
+          <view class="checkbox {{isAllSelected ? 'checked' : ''}}">
+            <text wx:if="{{isAllSelected}}">✓</text>
+          </view>
+          <text>全选</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 筛选面板 -->
+    <view class="sort-panel" wx:if="{{showSortPanel && !batchMode}}">
+      <view class="sort-section">
+        <view class="sort-title">排序方式</view>
+        <view class="sort-options">
+          <view class="sort-option {{sortBy === 'expireDate' ? 'active' : ''}}" bindtap="changeSort" data-by="expireDate">
+            过期日期
+          </view>
+          <view class="sort-option {{sortBy === 'name' ? 'active' : ''}}" bindtap="changeSort" data-by="name">
+            名称
+          </view>
+          <view class="sort-option {{sortBy === 'quantity' ? 'active' : ''}}" bindtap="changeSort" data-by="quantity">
+            数量
+          </view>
+          <view class="sort-option {{sortBy === 'createTime' ? 'active' : ''}}" bindtap="changeSort" data-by="createTime">
+            添加时间
+          </view>
+        </view>
+      </view>
+      <view class="sort-section">
+        <view class="sort-title">排序顺序</view>
+        <view class="sort-order">
+          <view class="order-option {{sortOrder === 'asc' ? 'active' : ''}}" bindtap="changeOrder" data-order="asc">
+            升序
+          </view>
+          <view class="order-option {{sortOrder === 'desc' ? 'active' : ''}}" bindtap="changeOrder" data-order="desc">
+            降序
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 物品列表 -->
+    <view class="item-list" wx:if="{{currentList.length > 0}}">
+      <view class="item-card {{item.statusInfo.color}} {{selectedIds.indexOf(item._id) > -1 ? 'selected' : ''}}" wx:for="{{currentList}}" wx:key="_id" bindtap="{{batchMode ? 'toggleSelectItem' : ''}}" data-id="{{item._id}}">
+        <view class="select-checkbox" wx:if="{{batchMode}}">
+          <view class="checkbox {{selectedIds.indexOf(item._id) > -1 ? 'checked' : ''}}">
+            <text wx:if="{{selectedIds.indexOf(item._id) > -1}}">✓</text>
+          </view>
+        </view>
+        <view class="item-header">
+          <view class="item-left">
+            <text class="item-name">{{item.name}}</text>
+            <view class="icon-favorite" wx:if="{{item.isFavorite}}"></view>
+          </view>
+          <view class="item-tag tag-{{item.statusInfo.color}}">{{item.statusInfo.text}}</view>
+        </view>
+
+        <view class="item-content">
+          <view class="item-info-item">
+            <text class="info-label">数量</text>
+            <text class="info-value">{{item.quantity}}{{item.unit}}</text>
+          </view>
+          <view class="item-info-item">
+            <text class="info-label">位置</text>
+            <text class="info-value">{{item.location}}</text>
+          </view>
+          <view class="item-info-item">
+            <text class="info-label">过期</text>
+            <text class="info-value">{{item.expireDateStr}}</text>
+          </view>
+        </view>
+
+        <view class="item-footer" wx:if="{{!batchMode}}">
+          <view class="action-btn btn-eat" catchtap="handleEat" data-item="{{item}}">
+            <view class="icon-eat"></view>
+            <text>吃掉</text>
+          </view>
+          <view class="action-btn btn-discard" catchtap="handleDiscard" data-item="{{item}}">
+            <view class="icon-discard"></view>
+            <text>丢弃</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 加载更多 -->
+      <view class="load-more" wx:if="{{hasMore && !batchMode}}">
+        <view class="load-more-text">加载更多...</view>
+      </view>
+      <view class="load-more" wx:elif="{{currentList.length > 0 && !hasMore && !batchMode}}">
+        <view class="load-more-text">没有更多了</view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:elif="{{!loading}}">
+      <view class="empty-icon">
+        <view class="empty-icon-box"></view>
+        <view class="empty-icon-line"></view>
+      </view>
+      <view class="empty-text">{{searchKeyword ? '未找到相关物品' : '暂无' + (currentTab === 'expired' ? '过期' : currentTab === 'expiring' ? '即将过期' : '状态良好') + '物品'}}</view>
+      <view class="empty-hint" wx:if="{{!searchKeyword && currentTab === 'fresh' && expiredCount === 0 && expiringCount === 0}}">
+        快去录入页添加物品吧
+      </view>
+    </view>
+  </block>
+
+  <!-- 批量操作底部栏 -->
+  <view class="batch-footer" wx:if="{{batchMode}}">
+    <view class="batch-info">
+      <text>已选择 {{selectedIds.length}} 项</text>
+    </view>
+    <view class="batch-actions">
+      <view class="batch-action-btn btn-batch-eat" bindtap="batchEat">
+        <text>批量吃掉</text>
+      </view>
+      <view class="batch-action-btn btn-batch-discard" bindtap="batchDiscard">
+        <text>批量丢弃</text>
+      </view>
+    </view>
+  </view>
+</view>

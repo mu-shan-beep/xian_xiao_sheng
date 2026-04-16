@@ -1,0 +1,172 @@
+<view class="container">
+  <!-- 骨架屏 -->
+  <view class="skeleton" wx:if="{{loading}}">
+    <view class="skeleton-search"></view>
+    <view class="skeleton-tabs">
+      <view class="skeleton-tab" wx:for="{{3}}" wx:key="index"></view>
+    </view>
+    <view class="skeleton-list">
+      <view class="skeleton-card" wx:for="{{3}}" wx:key="index">
+        <view class="skeleton-card-header">
+          <view class="skeleton-title"></view>
+          <view class="skeleton-tag"></view>
+        </view>
+        <view class="skeleton-card-content">
+          <view class="skeleton-info"></view>
+          <view class="skeleton-info"></view>
+          <view class="skeleton-info"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 正常内容 -->
+  <block wx:else>
+    <view class="search-bar">
+      <view class="search-input-wrap">
+        <view class="search-icon">🔍</view>
+        <input class="search-input" placeholder="搜索物品名称" value="{{searchKeyword}}" bindinput="onSearchInput" bindconfirm="doSearch" />
+        <view class="search-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">×</view>
+      </view>
+      <view class="action-btns">
+        <view class="action-btn {{batchMode ? 'active' : ''}}" bindtap="toggleBatchMode">{{batchMode ? '取消' : '管理'}}</view>
+      </view>
+    </view>
+
+    <view class="location-tabs">
+      <view class="location-tab {{currentLocation === item.location ? 'active' : ''}}"
+            wx:for="{{locationList}}" wx:key="location"
+            bindtap="switchLocation" data-location="{{item.location}}">
+        <text class="tab-icon">{{item.icon}}</text>
+        <text class="tab-text">{{item.location}}</text>
+        <view class="tab-badge" wx:if="{{item.count > 0}}">{{item.count}}</view>
+      </view>
+    </view>
+
+    <view class="batch-bar" wx:if="{{batchMode}}">
+      <view class="select-all" bindtap="toggleSelectAll">
+        <view class="checkbox {{isAllSelected ? 'checked' : ''}}">
+          <text wx:if="{{isAllSelected}}">✓</text>
+        </view>
+        <text>全选</text>
+      </view>
+      <view class="batch-actions">
+        <view class="batch-btn" bindtap="batchMove">移动</view>
+        <view class="batch-btn danger" bindtap="batchDelete">删除</view>
+      </view>
+    </view>
+
+    <view class="item-list" wx:if="{{itemList.length > 0}}">
+      <view class="item-card" wx:for="{{itemList}}" wx:key="_id">
+        <view class="select-box" wx:if="{{batchMode}}" bindtap="toggleSelectItem" data-id="{{item._id}}">
+          <view class="checkbox {{selectedIds.indexOf(item._id) > -1 ? 'checked' : ''}}">
+            <text wx:if="{{selectedIds.indexOf(item._id) > -1}}">✓</text>
+          </view>
+        </view>
+        <view class="item-main" bindtap="{{batchMode ? 'toggleSelectItem' : 'showEditModal'}}" data-id="{{item._id}}">
+          <view class="item-status-bar status-{{item.statusInfo.color}}"></view>
+          <view class="item-content">
+            <view class="item-header">
+              <text class="item-name">{{item.name}}</text>
+              <view class="item-tag tag-{{item.statusInfo.color}}">{{item.statusInfo.text}}</view>
+            </view>
+            <view class="item-details">
+              <view class="detail-item">
+                <text class="detail-label">数量</text>
+                <text class="detail-value">{{item.quantity}}{{item.unit}}</text>
+              </view>
+              <view class="detail-item">
+                <text class="detail-label">过期</text>
+                <text class="detail-value">{{item.expireDateStr}}</text>
+              </view>
+              <view class="detail-item">
+                <text class="detail-label">位置</text>
+                <text class="detail-value">{{item.location}}</text>
+              </view>
+            </view>
+            <view class="item-remark" wx:if="{{item.remark}}">{{item.remark}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:elif="{{!loading}}">
+      <view class="empty-icon">
+        <view class="empty-icon-box"></view>
+        <view class="empty-icon-line"></view>
+      </view>
+      <view class="empty-text">{{searchKeyword ? '未找到相关物品' : '暂无物品'}}</view>
+      <view class="empty-hint" wx:if="{{!searchKeyword}}">快去录入页添加物品吧</view>
+    </view>
+  </block>
+</view>
+
+<view class="modal-mask" wx:if="{{showModal}}" bindtap="closeModal"></view>
+<view class="modal-content {{showModal ? 'show' : ''}}" wx:if="{{showModal}}">
+  <view class="modal-header">
+    <text class="modal-title">编辑物品</text>
+    <view class="modal-close" bindtap="closeModal">×</view>
+  </view>
+  <view class="modal-body">
+    <view class="form-item">
+      <text class="form-label">存放位置</text>
+      <view class="location-options">
+        <view class="location-option {{editData.location === item ? 'active' : ''}}"
+              wx:for="{{locations}}" wx:key="*this"
+              bindtap="selectEditLocation" data-location="{{item}}">
+          <text class="location-icon">{{locationIcons[item]}}</text>
+          <text class="location-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">数量</text>
+      <view class="quantity-control">
+        <view class="qty-btn" bindtap="decreaseEditQty">−</view>
+        <input class="qty-input" type="number" value="{{editData.quantity}}" bindinput="onEditQtyInput" />
+        <view class="qty-btn" bindtap="increaseEditQty">+</view>
+      </view>
+      <view class="unit-selector">
+        <view class="unit-option {{editData.unit === item ? 'active' : ''}}"
+              wx:for="{{units}}" wx:key="*this"
+              bindtap="selectEditUnit" data-unit="{{item}}">
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">过期日期</text>
+      <picker mode="date" value="{{editData.expireDate}}" start="{{today}}" bindchange="onEditDateChange">
+        <view class="date-picker">
+          <text class="date-value">{{editData.expireDate}}</text>
+          <text class="date-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">备注</text>
+      <textarea class="remark-input" placeholder="添加备注信息..." value="{{editData.remark}}" bindinput="onEditRemarkInput" maxlength="100" />
+    </view>
+  </view>
+
+  <view class="modal-footer">
+    <button class="btn-cancel" bindtap="closeModal">取消</button>
+    <button class="btn-confirm" bindtap="confirmEdit">保存</button>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{showMoveModal}}" bindtap="closeMoveModal"></view>
+<view class="move-modal {{showMoveModal ? 'show' : ''}}" wx:if="{{showMoveModal}}">
+  <view class="move-header">移动到</view>
+  <view class="move-options">
+    <view class="move-option" wx:for="{{locations}}" wx:key="*this" bindtap="moveToLocation" data-location="{{item}}">
+      <text class="move-icon">{{locationIcons[item]}}</text>
+      <text class="move-text">{{item}}</text>
+    </view>
+  </view>
+  <view class="move-cancel" bindtap="closeMoveModal">取消</view>
+</view>

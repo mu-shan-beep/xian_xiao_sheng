@@ -1,0 +1,33 @@
+{
+  "envId": "your-env-id",
+  "version": "2.0",
+  "$schema": "https://framework-1258016615.tcloudbaseapp.com/schema/latest.json",
+  "functionRoot": "./cloudfunctions",
+  "functions": [
+    {
+      "name": "itemOperations",
+      "timeout": 10,
+      "envVariables": {},
+      "runtime": "Nodejs10.15",
+      "handler": "index.main"
+    },
+    {
+      "name": "historyOperations",
+      "timeout": 10,
+      "envVariables": {},
+      "runtime": "Nodejs10.15",
+      "handler": "index.main"
+    },
+    {
+      "name": "backupOperations",
+      "timeout": 15,
+      "envVariables": {},
+      "runtime": "Nodejs10.15",
+      "handler": "index.main"
+    }
+  ],
+  "framework": {
+    "name": "xianxiaoku",
+    "plugins": {}
+  }
+}

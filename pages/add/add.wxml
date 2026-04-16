@@ -1,0 +1,165 @@
+<view class="container">
+  <!-- 骨架屏 -->
+  <view class="skeleton" wx:if="{{loading}}">
+    <view class="skeleton-section">
+      <view class="skeleton-header"></view>
+      <view class="skeleton-grid">
+        <view class="skeleton-item" wx:for="{{8}}" wx:key="index"></view>
+      </view>
+    </view>
+    <view class="skeleton-section">
+      <view class="skeleton-header"></view>
+      <view class="skeleton-tabs"></view>
+      <view class="skeleton-grid">
+        <view class="skeleton-item" wx:for="{{8}}" wx:key="index"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 正常内容 -->
+  <block wx:else>
+    <view class="section">
+      <view class="section-header">
+        <view class="section-title">快速录入</view>
+        <view class="section-action" bindtap="goToFavorites">收藏物品 ({{favoritesCount}})</view>
+      </view>
+      <view class="quick-grid">
+        <view class="quick-item" wx:for="{{quickItems}}" wx:key="name" bindtap="selectQuickItem" data-item="{{item}}">
+          <view class="quick-icon">{{item.icon}}</view>
+          <view class="quick-name">{{item.name}}</view>
+          <view class="quick-favorite" wx:if="{{item.isFavorite}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">分类选择</view>
+      <view class="category-tabs">
+        <view class="category-tab {{currentCategory === item ? 'active' : ''}}"
+              wx:for="{{categories}}" wx:key="*this"
+              bindtap="selectCategory" data-category="{{item}}">
+          {{item}}
+        </view>
+      </view>
+      <view class="item-grid">
+        <view class="grid-item {{selectedItems.includes(item.name) ? 'active' : ''}}"
+              wx:for="{{filteredItems}}" wx:key="name"
+              bindtap="toggleItem" data-item="{{item}}">
+          <view class="item-icon">{{item.icon}}</view>
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-favorite-mark" wx:if="{{item.isFavorite}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="custom-section">
+      <view class="section-title">自定义物品</view>
+      <view class="custom-input-row">
+        <input class="custom-input" placeholder="输入物品名称" value="{{customName}}" bindinput="onCustomNameInput" />
+        <button class="custom-btn" bindtap="openCustomModal">添加</button>
+      </view>
+    </view>
+  </block>
+</view>
+
+<view class="modal-mask" wx:if="{{showModal}}" bindtap="closeModal"></view>
+<view class="modal-content {{showModal ? 'show' : ''}}" wx:if="{{showModal}}">
+  <view class="modal-header">
+    <text class="modal-title">{{modalTitle}}</text>
+    <view class="modal-close" bindtap="closeModal">×</view>
+  </view>
+  <view class="modal-body">
+    <view class="form-item">
+      <text class="form-label">物品名称</text>
+      <input class="form-input" value="{{formData.name}}" disabled />
+      <view class="favorite-toggle {{formData.isFavorite ? 'active' : ''}}" bindtap="toggleFavorite">
+        <view class="icon-favorite-small"></view>
+        <text>{{formData.isFavorite ? '已收藏' : '收藏'}}</text>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">分类</text>
+      <scroll-view class="category-scroll" scroll-x>
+        <view class="category-chips">
+          <view class="chip {{formData.category === item ? 'active' : ''}}"
+                wx:for="{{categories}}" wx:key="*this"
+                bindtap="selectFormCategory" data-category="{{item}}">
+            {{item}}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">存放位置</text>
+      <view class="location-options">
+        <view class="location-option {{formData.location === item ? 'active' : ''}}"
+              wx:for="{{locations}}" wx:key="*this"
+              bindtap="selectLocation" data-location="{{item}}">
+          <text class="location-icon">{{locationIcons[item]}}</text>
+          <text class="location-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">数量</text>
+      <view class="quantity-control">
+        <view class="qty-btn" bindtap="decreaseQty">−</view>
+        <input class="qty-input" type="number" value="{{formData.quantity}}" bindinput="onQtyInput" />
+        <view class="qty-btn" bindtap="increaseQty">+</view>
+      </view>
+      <view class="unit-selector">
+        <view class="unit-option {{formData.unit === item ? 'active' : ''}}"
+              wx:for="{{units}}" wx:key="*this"
+              bindtap="selectUnit" data-unit="{{item}}">
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">购买日期（可选）</text>
+      <picker mode="date" value="{{formData.buyDate}}" end="{{today}}" bindchange="onBuyDateChange">
+        <view class="date-picker">
+          <text class="date-value {{formData.buyDate ? '' : 'placeholder'}}">{{formData.buyDate || '请选择购买日期'}}</text>
+          <view class="icon-arrow-right"></view>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">过期日期</text>
+      <picker mode="date" value="{{formData.expireDate}}" start="{{today}}" bindchange="onDateChange">
+        <view class="date-picker">
+          <text class="date-value {{formData.expireDate ? '' : 'placeholder'}}">{{formData.expireDate || '请选择过期日期'}}</text>
+          <view class="icon-arrow-right"></view>
+        </view>
+      </picker>
+      <view class="smart-recommend" wx:if="{{recommendedDays}}">
+        <view class="icon-lightbulb"></view>
+        <text class="recommend-text">智能推荐：{{recommendedDays}}天后过期</text>
+        <view class="recommend-btn" bindtap="useRecommended">使用</view>
+      </view>
+    </view>
+
+    <view class="quick-dates">
+      <view class="quick-date-btn {{formData.expireDate === item.date ? 'active' : ''}}"
+            wx:for="{{quickDates}}" wx:key="days"
+            bindtap="setQuickDate" data-days="{{item.days}}">
+        {{item.label}}
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">备注（可选）</text>
+      <textarea class="remark-input" placeholder="添加备注信息..." value="{{formData.remark}}" bindinput="onRemarkInput" maxlength="100" />
+    </view>
+
+    <view class="modal-footer">
+      <button class="btn-cancel" bindtap="closeModal">取消</button>
+      <button class="btn-confirm" bindtap="confirmAdd">确认录入</button>
+    </view>
+  </view>
+</view>

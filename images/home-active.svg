@@ -1,0 +1,7 @@
+<!-- 首页图标 - 选中状态 -->
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M24 4L4 14V34L24 44L44 34V14L24 4Z" stroke="#4CAF50" stroke-width="2" fill="#E8F5E9"/>
+  <path d="M24 24L4 14" stroke="#4CAF50" stroke-width="2"/>
+  <path d="M24 24L44 14" stroke="#4CAF50" stroke-width="2"/>
+  <path d="M24 24V44" stroke="#4CAF50" stroke-width="2"/>
+</svg>

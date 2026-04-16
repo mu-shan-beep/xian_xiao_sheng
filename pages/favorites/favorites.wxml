@@ -1,0 +1,74 @@
+<view class="container">
+  <view class="empty-state" wx:if="{{favorites.length === 0}}">
+    <view class="empty-icon">⭐</view>
+    <view class="empty-text">暂无收藏物品</view>
+    <view class="empty-hint">在录入物品时点击收藏按钮添加</view>
+  </view>
+
+  <view class="favorite-list" wx:else>
+    <view class="favorite-item" wx:for="{{favorites}}" wx:key="name">
+      <view class="item-main" bindtap="useFavorite" data-item="{{item}}">
+        <view class="item-icon">{{item.icon || '📦'}}</view>
+        <view class="item-info">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-meta">
+            <text class="meta-tag">{{item.category}}</text>
+            <text class="meta-text">{{item.defaultLocation}} · {{item.defaultDays}}天</text>
+          </view>
+        </view>
+      </view>
+      <view class="item-actions">
+        <view class="action-btn" bindtap="editFavorite" data-item="{{item}}">编辑</view>
+        <view class="action-btn danger" bindtap="removeFavorite" data-name="{{item.name}}">删除</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="add-btn" bindtap="addCustomFavorite">
+    <text class="add-icon">+</text>
+    <text class="add-text">添加自定义收藏</text>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{showModal}}" bindtap="closeModal"></view>
+<view class="modal-content {{showModal ? 'show' : ''}}" wx:if="{{showModal}}">
+  <view class="modal-header">
+    <text class="modal-title">{{editMode ? '编辑收藏' : '添加收藏'}}</text>
+    <text class="modal-close" bindtap="closeModal">×</text>
+  </view>
+  <view class="modal-body">
+    <view class="form-item">
+      <text class="form-label">物品名称</text>
+      <input class="form-input" value="{{formData.name}}" bindinput="onNameInput" placeholder="输入物品名称" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">分类</text>
+      <view class="category-chips">
+        <view class="chip {{formData.category === item ? 'active' : ''}}"
+              wx:for="{{categories}}" wx:key="*this"
+              bindtap="selectCategory" data-category="{{item}}">
+          {{item}}
+        </view>
+      </view>
+    </view>
+    <view class="form-item">
+      <text class="form-label">默认存放位置</text>
+      <view class="location-options">
+        <view class="location-option {{formData.defaultLocation === item ? 'active' : ''}}"
+              wx:for="{{locations}}" wx:key="*this"
+              bindtap="selectLocation" data-location="{{item}}">
+          <text class="location-icon">{{locationIcons[item]}}</text>
+          <text class="location-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="form-item">
+      <text class="form-label">默认保质期天数</text>
+      <input class="form-input" type="number" value="{{formData.defaultDays}}" bindinput="onDaysInput" placeholder="输入天数" />
+    </view>
+  </view>
+  <view class="modal-footer">
+    <button class="btn-cancel" bindtap="closeModal">取消</button>
+    <button class="btn-confirm" bindtap="saveFavorite">保存</button>
+  </view>
+</view>

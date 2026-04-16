@@ -1,0 +1,227 @@
+<view class="container">
+  <view class="header">
+    <view class="avatar">🥬</view>
+    <view class="nickname">鲜小库用户</view>
+    <view class="stats">
+      <view class="stat-item">
+        <text class="stat-num">{{totalCount}}</text>
+        <text class="stat-label">物品总数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num text-red">{{expiredCount}}</text>
+        <text class="stat-label">已过期</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num text-orange">{{expiringCount}}</text>
+        <text class="stat-label">即将过期</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类统计图表 -->
+  <view class="section" wx:if="{{categoryStats.length > 0}}">
+    <view class="section-title">分类统计</view>
+    <view class="chart-container">
+      <view class="chart-item" wx:for="{{categoryStats}}" wx:key="category">
+        <view class="chart-label">
+          <text class="chart-category">{{item.category}}</text>
+          <text class="chart-count">{{item.count}}</text>
+        </view>
+        <view class="chart-bar-wrap">
+          <view class="chart-bar" style="width: {{item.percent}}%; background-color: {{item.color}};"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">功能入口</view>
+
+    <view class="setting-item" bindtap="goToHistory">
+      <view class="setting-left">
+        <text class="setting-icon">📋</text>
+        <text class="setting-name">消费历史</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="setting-item" bindtap="goToStats">
+      <view class="setting-left">
+        <text class="setting-icon">📊</text>
+        <text class="setting-name">数据统计</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="setting-item" bindtap="goToFavorites">
+      <view class="setting-left">
+        <text class="setting-icon">⭐</text>
+        <text class="setting-name">收藏物品</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-value text-gray">{{favoritesCount}}个</text>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">提醒设置</view>
+
+    <view class="setting-item" bindtap="showRemindDaysPicker">
+      <view class="setting-left">
+        <text class="setting-icon">⏰</text>
+        <text class="setting-name">提前提醒天数</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-value">{{settings.remindDays}}天</text>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="setting-item" bindtap="requestSubscribe">
+      <view class="setting-left">
+        <text class="setting-icon">🔔</text>
+        <text class="setting-name">订阅消息提醒</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-value {{settings.subscribeEnabled ? 'text-green' : 'text-gray'}}">
+          {{settings.subscribeEnabled ? '已开启' : '未开启'}}
+        </text>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">数据管理</view>
+
+    <view class="setting-item" bindtap="createBackup">
+      <view class="setting-left">
+        <text class="setting-icon">💾</text>
+        <text class="setting-name">创建备份</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="setting-item" bindtap="showBackupList">
+      <view class="setting-left">
+        <text class="setting-icon">📥</text>
+        <text class="setting-name">恢复备份</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-value text-gray">{{backupCount}}个备份</text>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="setting-item" bindtap="exportData">
+      <view class="setting-left">
+        <text class="setting-icon">📤</text>
+        <text class="setting-name">导出数据</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="setting-item" bindtap="clearExpired">
+      <view class="setting-left">
+        <text class="setting-icon">🗑️</text>
+        <text class="setting-name">清理过期物品</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-value text-gray">{{expiredCount}}件</text>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="setting-item danger" bindtap="clearAllData">
+      <view class="setting-left">
+        <text class="setting-icon">⚠️</text>
+        <text class="setting-name">清空所有数据</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">存储设置</view>
+
+    <view class="setting-item" bindtap="toggleCloudStorage">
+      <view class="setting-left">
+        <text class="setting-icon">☁️</text>
+        <text class="setting-name">云存储</text>
+      </view>
+      <view class="setting-right">
+        <switch checked="{{settings.useCloud}}" color="#FF6B9D" />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">关于</view>
+
+    <view class="setting-item">
+      <view class="setting-left">
+        <text class="setting-icon">📱</text>
+        <text class="setting-name">版本号</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-value text-gray">1.0.0</text>
+      </view>
+    </view>
+
+    <view class="setting-item" bindtap="showAbout">
+      <view class="setting-left">
+        <text class="setting-icon">ℹ️</text>
+        <text class="setting-name">关于鲜小库</text>
+      </view>
+      <view class="setting-right">
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{showPicker}}" bindtap="closePicker"></view>
+<view class="picker-modal {{showPicker ? 'show' : ''}}" wx:if="{{showPicker}}">
+  <view class="picker-header">
+    <text class="picker-cancel" bindtap="closePicker">取消</text>
+    <text class="picker-title">提前提醒天数</text>
+    <text class="picker-confirm" bindtap="confirmRemindDays">确定</text>
+  </view>
+  <picker-view class="picker-view" value="{{pickerValue}}" bindchange="onPickerChange">
+    <picker-view-column>
+      <view class="picker-item" wx:for="{{remindDaysOptions}}" wx:key="*this">{{item}}天</view>
+    </picker-view-column>
+  </picker-view>
+</view>
+
+<view class="modal-mask" wx:if="{{showBackupModal}}" bindtap="closeBackupModal"></view>
+<view class="backup-modal {{showBackupModal ? 'show' : ''}}" wx:if="{{showBackupModal}}">
+  <view class="backup-header">
+    <text class="backup-title">选择备份</text>
+    <text class="modal-close" bindtap="closeBackupModal">×</text>
+  </view>
+  <view class="backup-list" wx:if="{{backupList.length > 0}}">
+    <view class="backup-item" wx:for="{{backupList}}" wx:key="_id">
+      <view class="backup-info" bindtap="restoreBackup" data-id="{{item._id}}">
+        <view class="backup-time">{{item.timeStr}}</view>
+        <view class="backup-meta">{{item.items.length}}个物品</view>
+      </view>
+      <view class="backup-delete" bindtap="deleteBackup" data-id="{{item._id}}">删除</view>
+    </view>
+  </view>
+  <view class="empty-backup" wx:else>
+    <text>暂无备份</text>
+  </view>
+</view>

@@ -1,0 +1,82 @@
+<view class="container">
+  <view class="overview-section">
+    <view class="section-title">消费概览</view>
+    <view class="overview-cards">
+      <view class="overview-card">
+        <view class="card-value text-green">{{stats.eatCount}}</view>
+        <view class="card-label">已吃掉</view>
+      </view>
+      <view class="overview-card">
+        <view class="card-value text-red">{{stats.discardCount}}</view>
+        <view class="card-label">已丢弃</view>
+      </view>
+      <view class="overview-card">
+        <view class="card-value">{{stats.total}}</view>
+        <view class="card-label">总消费</view>
+      </view>
+      <view class="overview-card">
+        <view class="card-value {{stats.wasteRate > 30 ? 'text-red' : 'text-green'}}">{{stats.wasteRate}}%</view>
+        <view class="card-label">浪费率</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">分类统计</view>
+    <view class="category-stats" wx:if="{{categoryStats.length > 0}}">
+      <view class="category-item" wx:for="{{categoryStats}}" wx:key="name">
+        <view class="category-name">{{item.name}}</view>
+        <view class="category-bar-wrap">
+          <view class="category-bar" style="width: {{item.percent}}%;"></view>
+        </view>
+        <view class="category-count">{{item.count}}</view>
+      </view>
+    </view>
+    <view class="empty-hint" wx:else>暂无统计数据</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">库存概览</view>
+    <view class="inventory-stats">
+      <view class="stat-row">
+        <text class="stat-label">物品总数</text>
+        <text class="stat-value">{{inventoryStats.total}}</text>
+      </view>
+      <view class="stat-row">
+        <text class="stat-label">已过期</text>
+        <text class="stat-value text-red">{{inventoryStats.expired}}</text>
+      </view>
+      <view class="stat-row">
+        <text class="stat-label">即将过期</text>
+        <text class="stat-value text-orange">{{inventoryStats.expiring}}</text>
+      </view>
+      <view class="stat-row">
+        <text class="stat-label">状态良好</text>
+        <text class="stat-value text-green">{{inventoryStats.fresh}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">位置分布</view>
+    <view class="location-stats">
+      <view class="location-item" wx:for="{{locationStats}}" wx:key="name">
+        <view class="location-icon">{{item.icon}}</view>
+        <view class="location-info">
+          <view class="location-name">{{item.name}}</view>
+          <view class="location-count">{{item.count}}件</view>
+        </view>
+        <view class="location-percent">{{item.percent}}%</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="tips-section">
+    <view class="tips-title">💡 小贴士</view>
+    <view class="tips-content">
+      <text wx:if="{{stats.wasteRate > 30}}">您的浪费率较高，建议合理规划购买量，减少食物浪费。</text>
+      <text wx:elif="{{inventoryStats.expired > 0}}">您有{{inventoryStats.expired}}件物品已过期，请及时清理。</text>
+      <text wx:else>您的库存管理做得很好，继续保持！</text>
+    </view>
+  </view>
+</view>

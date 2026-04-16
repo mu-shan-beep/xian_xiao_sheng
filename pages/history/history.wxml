@@ -1,0 +1,42 @@
+<view class="container">
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view class="filter-tab {{currentFilter === 'all' ? 'active' : ''}}" bindtap="filterHistory" data-filter="all">全部</view>
+      <view class="filter-tab {{currentFilter === 'eat' ? 'active' : ''}}" bindtap="filterHistory" data-filter="eat">吃掉</view>
+      <view class="filter-tab {{currentFilter === 'discard' ? 'active' : ''}}" bindtap="filterHistory" data-filter="discard">丢弃</view>
+    </view>
+    <view class="stats-btn" bindtap="goToStats">
+      <text>📊 统计</text>
+    </view>
+  </view>
+
+  <view class="history-list" wx:if="{{historyList.length > 0}}">
+    <view class="history-item" wx:for="{{historyList}}" wx:key="_id">
+      <view class="item-icon {{item.action === 'eat' ? 'eat' : 'discard'}}">
+        {{item.action === 'eat' ? '🍽️' : '🗑️'}}
+      </view>
+      <view class="item-content">
+        <view class="item-header">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-action {{item.action}}">{{item.action === 'eat' ? '已吃掉' : '已丢弃'}}</text>
+        </view>
+        <view class="item-meta">
+          <text class="meta-item" wx:if="{{item.category}}">{{item.category}}</text>
+          <text class="meta-item">{{item.location}}</text>
+          <text class="meta-item">{{item.quantity}}{{item.unit}}</text>
+        </view>
+        <view class="item-time">{{item.timeStr}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">📋</view>
+    <view class="empty-text">暂无消费记录</view>
+    <view class="empty-hint">在首页操作物品后会自动记录</view>
+  </view>
+
+  <view class="load-more" wx:if="{{hasMore}}" bindtap="loadMore">
+    <text>加载更多</text>
+  </view>
+</view>
